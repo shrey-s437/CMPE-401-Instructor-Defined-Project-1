@@ -1,0 +1,4 @@
+run,model,imgsz,epochs,batch,cos_lr,params_millions,precision,recall,mAP50,mAP50-95,best_epoch,train_loss_at_best,val_loss_at_best,training_hours,inference_ms_per_image
+run1_baseline_yolo11n_640,yolo11n.pt,640,25,16,False,2.61,0.4158,0.3138,0.2867,0.1597,25,3.4096,3.5057,0.43,2.2
+run2_yolo11n_960,yolo11n.pt,960,25,16,False,2.61,0.5074,0.394,0.3906,0.2304,25,3.2416,3.3512,0.89,4.86
+run3_yolo11s_640,yolo11s.pt,640,25,16,False,9.43,0.5097,0.3759,0.3728,0.2149,25,3.0389,3.1718,0.66,5.06

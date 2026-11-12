@@ -1,0 +1,11 @@
+run,split,model,imgsz,cos_lr,params_millions,weights_file_MB,precision,recall,mAP50,mAP50-95,training_hours,inference_ms_per_image
+run1_baseline_yolo11n_640,val,yolo11n.pt,640,False,2.61,5.5,0.4158,0.3138,0.2867,0.1597,0.43,2.1
+run1_baseline_yolo11n_640,test-dev,yolo11n.pt,640,False,2.61,5.5,0.3803,0.2842,0.2507,0.1372,0.43,2.15
+run2_yolo11n_960,val,yolo11n.pt,960,False,2.61,5.5,0.5074,0.394,0.3906,0.2304,0.89,5.08
+run2_yolo11n_960,test-dev,yolo11n.pt,960,False,2.61,5.5,0.4357,0.3634,0.3303,0.1881,0.89,5.3
+run3_yolo11s_640,val,yolo11s.pt,640,False,9.43,19.2,0.5097,0.3759,0.3728,0.2149,0.66,5.19
+run3_yolo11s_640,test-dev,yolo11s.pt,640,False,9.43,19.2,0.4432,0.3458,0.3163,0.1794,0.66,5.52
+run4_yolo11n_960_coslr,val,yolo11n.pt,960,True,2.61,5.5,0.5095,0.3951,0.388,0.2288,0.94,4.94
+run4_yolo11n_960_coslr,test-dev,yolo11n.pt,960,True,2.61,5.5,0.4416,0.3637,0.3312,0.1884,0.94,5.26
+run5_yolov8n_640,val,yolov8n.pt,640,False,3.14,6.5,0.4185,0.3136,0.2865,0.1592,0.4,2.13
+run5_yolov8n_640,test-dev,yolov8n.pt,640,False,3.14,6.5,0.3733,0.278,0.2425,0.133,0.4,2.19
