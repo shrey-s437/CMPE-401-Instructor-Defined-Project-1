@@ -1,6 +1,6 @@
 # Advanced Object Detection and Comparative Study using YOLOv11
 
-**CMPE 401 – Instructor-defined Project 1 : **
+CMPE 401 – Instructor-defined Project 1 : 
 *Design, Optimization, and Comparative Evaluation of Modern YOLO Models for Real-World Object Detection*
 
 ![Final model predictions on VisDrone validation images](results/run2_yolo11n_960/val_batch0_pred.jpg)
