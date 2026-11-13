@@ -1,6 +1,6 @@
-# YOLO11 Object Detection on VisDrone
+# Advanced Object Detection and Comparative Study using YOLOv11
 
-**CMPE 401 – Instructor-defined Project 1**
+**CMPE 401 – Instructor-defined Project 1 : **
 *Design, Optimization, and Comparative Evaluation of Modern YOLO Models for Real-World Object Detection*
 
 ![Final model predictions on VisDrone validation images](results/run2_yolo11n_960/val_batch0_pred.jpg)
@@ -21,7 +21,6 @@
 10. [Final results on test-dev](#final-results-on-test-dev)
 11. [Key findings](#key-findings)
 12. [Limitations and future work](#limitations-and-future-work)
-13. [Contributions](#contributions)
 
 ## 1. Background and objective
 
@@ -51,15 +50,15 @@ The test-challenge split was optional, and its labels are not public, so I did n
 
 ## 3. Models and setup
 
-**How YOLO works.** 
+**How YOLO works : ** 
 YOLO is a one-stage detector: it finds all objects in one pass over the image. The image goes through a **backbone** (convolution layers that extract features), a **neck** (combines features from different layers) and a **head** (predicts boxes and class scores at three scales, for small, medium and large objects). Duplicate boxes are then removed with non-maximum suppression. Training minimises three losses together: **box loss** (box position), **cls loss** (class) and **dfl loss** (how precise the box edges are).
 
 **Models used** (pretrained on COCO, parameters and GFLOPs from the notebook model summaries):
 
 | Model | Parameters | GFLOPs | Used in |
 |---|---|---|---|
-| YOLO11n | 2.6M | 6.4 | Baseline, Experiment A, Part IV |
-| YOLO11s | 9.4M | 21.4 | Experiment B |
+| YOLO11n | 2.6M | 6.4 | Baseline, Part III Experiment A, Part IV |
+| YOLO11s | 9.4M | 21.4 | Part III Experiment B |
 | YOLOv8n | 3.1M | 8.6 | Part V |
 
 **Settings shared by every run** (unless the experiment changes it):
@@ -253,7 +252,7 @@ Both changes reduced underfitting. **Higher resolution gave the bigger gain** (m
 
 **3. Controlled modification.** Changed the learning-rate schedule from **linear** to **cosine** (`cos_lr=True`). Nothing else changed.
 
-**Justification.** The learning rate controls how big each weight update is. A cosine schedule keeps the learning rate high for longer at the start, so the model makes bigger steps early on, then lowers it faster near the end so the final epochs make small, careful updates. Since the baseline was still improving at epoch 25, I expected this to get more out of the same number of epochs.
+**Justification:** The learning rate controls how big each weight update is. A cosine schedule keeps the learning rate high for longer at the start, so the model makes bigger steps early on, then lowers it faster near the end so the final epochs make small, careful updates. Since the baseline was still improving at epoch 25, I expected this to get more out of the same number of epochs.
 
 **4. Evaluation.**
 
@@ -305,10 +304,10 @@ All models were scored once on test-dev, after all training and decisions were d
 
 | Run | Model | Image size | Precision | Recall | mAP50 | mAP50-95 | Inference |
 |---|---|---|---|---|---|---|---|
-| **Exp. A – 960 px (final)** | YOLO11n | 960 | 0.436 | 0.363 | **0.330** | **0.188** | 5.30 ms |
+| **Part III Exp. A – 960 px (final)** | YOLO11n | 960 | 0.436 | 0.363 | **0.330** | **0.188** | 5.30 ms |
 | Part IV – 960 px + cosine | YOLO11n | 960 | 0.442 | 0.364 | 0.331 | 0.188 | 5.26 ms |
-| Exp. B – YOLO11s | YOLO11s | 640 | 0.443 | 0.346 | 0.316 | 0.179 | 5.52 ms |
-| Baseline | YOLO11n | 640 | 0.380 | 0.284 | 0.251 | 0.137 | 2.15 ms |
+| Part III Exp. B – YOLO11s | YOLO11s | 640 | 0.443 | 0.346 | 0.316 | 0.179 | 5.52 ms |
+| Part I - Baseline | YOLO11n | 640 | 0.380 | 0.284 | 0.251 | 0.137 | 2.15 ms |
 | Part V – YOLOv8n | YOLOv8n | 640 | 0.373 | 0.278 | 0.243 | 0.133 | 2.19 ms |
 
 ![Test-dev results for all runs](results/final/test_dev_comparison.png)
@@ -332,7 +331,7 @@ All models were scored once on test-dev, after all training and decisions were d
 - YOLO11s at 960 px was not tested. YOLO11n at 960 px already used 13.5 GB of the T4's 15 GB, so the larger model would likely run out of memory.
 - Small-object detection could be improved further with tiled inference (e.g. SAHI), which splits large images into smaller tiles.
 - The VisDrone test-challenge set was not evaluated.
-- 
+
 **Project log**
 
 | Notebook | Purpose | Training time |
