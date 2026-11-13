@@ -332,13 +332,7 @@ All models were scored once on test-dev, after all training and decisions were d
 - YOLO11s at 960 px was not tested. YOLO11n at 960 px already used 13.5 GB of the T4's 15 GB, so the larger model would likely run out of memory.
 - Small-object detection could be improved further with tiled inference (e.g. SAHI), which splits large images into smaller tiles.
 - The VisDrone test-challenge set was not evaluated.
-
-## Contributions
-
-| Name | Work |
-|---|---|
-| [Your name] | Experiment design, training all models, analysis, and documentation |
-
+- 
 **Project log**
 
 | Notebook | Purpose | Training time |
