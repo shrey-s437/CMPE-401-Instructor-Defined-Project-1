@@ -1,6 +1,6 @@
 # YOLO11 Object Detection on VisDrone
 
-**CMPE 401 – Instructor-defined Project gfr 1**
+**CMPE 401 – Instructor-defined Project 1**
 *Design, Optimization, and Comparative Evaluation of Modern YOLO Models for Real-World Object Detection*
 
 ![Final model predictions on VisDrone validation images](results/run2_yolo11n_960/val_batch0_pred.jpg)
@@ -51,7 +51,8 @@ The test-challenge split was optional, and its labels are not public, so I did n
 
 ## 3. Models and setup
 
-**How YOLO works.** YOLO is a one-stage detector: it finds all objects in one pass over the image. The image goes through a **backbone** (convolution layers that extract features), a **neck** (combines features from different layers) and a **head** (predicts boxes and class scores at three scales, for small, medium and large objects). Duplicate boxes are then removed with non-maximum suppression. Training minimises three losses together: **box loss** (box position), **cls loss** (class) and **dfl loss** (how precise the box edges are).
+**How YOLO works.** 
+YOLO is a one-stage detector: it finds all objects in one pass over the image. The image goes through a **backbone** (convolution layers that extract features), a **neck** (combines features from different layers) and a **head** (predicts boxes and class scores at three scales, for small, medium and large objects). Duplicate boxes are then removed with non-maximum suppression. Training minimises three losses together: **box loss** (box position), **cls loss** (class) and **dfl loss** (how precise the box edges are).
 
 **Models used** (pretrained on COCO, parameters and GFLOPs from the notebook model summaries):
 
