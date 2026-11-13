@@ -1,6 +1,6 @@
 # Advanced Object Detection and Comparative Study using YOLOv11
 
-CMPE 401 – Instructor-defined Project 1 : 
+**CMPE 401 – Instructor-defined Project 1**
 *Design, Optimization, and Comparative Evaluation of Modern YOLO Models for Real-World Object Detection*
 
 ![Final model predictions on VisDrone validation images](results/run2_yolo11n_960/val_batch0_pred.jpg)
@@ -21,6 +21,7 @@ CMPE 401 – Instructor-defined Project 1 :
 10. [Final results on test-dev](#final-results-on-test-dev)
 11. [Key findings](#key-findings)
 12. [Limitations and future work](#limitations-and-future-work)
+13. [Project log](#project-log)
 
 ## 1. Background and objective
 
@@ -38,7 +39,7 @@ Drone images are a hard test for this, because the scenes are crowded and most o
 
 I used [VisDrone-DET](https://github.com/VisDrone/VisDrone-Dataset), the image detection subset (Task 1). The images were taken by drones over 14 different cities in China.
 
-| Split | Images | Objects | Used for |
+| Split | Images | Labelled Objects | Used for |
 |---|---|---|---|
 | Train | 6,471 | – | Training |
 | Validation | 548 | 38,759 | Comparing runs and making all decisions |
@@ -50,10 +51,9 @@ The test-challenge split was optional, and its labels are not public, so I did n
 
 ## 3. Models and setup
 
-**How YOLO works : ** 
-YOLO is a one-stage detector: it finds all objects in one pass over the image. The image goes through a **backbone** (convolution layers that extract features), a **neck** (combines features from different layers) and a **head** (predicts boxes and class scores at three scales, for small, medium and large objects). Duplicate boxes are then removed with non-maximum suppression. Training minimises three losses together: **box loss** (box position), **cls loss** (class) and **dfl loss** (how precise the box edges are).
+**How YOLO works.** YOLO is a one-stage detector: it finds all objects in one pass over the image. The image goes through a **backbone** (convolution layers that extract features), a **neck** (combines features from different layers) and a **head** (predicts boxes and class scores at three scales, for small, medium and large objects). Duplicate boxes are then removed with non-maximum suppression. Training minimises three losses together: **box loss** (how well the predicted box overlaps the real one), **cls loss** (whether the class is right) and **dfl loss** (distribution focal loss, which refines where each box edge is placed). The total loss in my plots is the sum of these three.
 
-**Models used** (pretrained on COCO, parameters and GFLOPs from the notebook model summaries):
+**Models used** (pretrained on COCO; parameters and GFLOPs at 640 px are from the notebook model summaries):
 
 | Model | Parameters | GFLOPs | Used in |
 |---|---|---|---|
@@ -72,7 +72,7 @@ YOLO is a one-stage detector: it finds all objects in one pass over the image. T
 | Optimizer | AdamW, lr 0.000714, momentum 0.9 (chosen automatically by Ultralytics) |
 | LR schedule | Linear, final lr = 0.01 × starting lr |
 | Augmentation | Ultralytics defaults; mosaic turned off for the last 5 epochs |
-| Model kept | `best.pt` (best validation mAP50-95) |
+| Model kept | `best.pt`, the epoch with the best validation score (Ultralytics bases this mainly on mAP50-95) |
 
 All results in the tables come from re-scoring `best.pt` on the validation set after training. These numbers are slightly lower than the ones Ultralytics prints at the end of training (for the baseline, mAP50 0.287 vs 0.296), so I used the re-scored ones everywhere to keep the comparisons consistent.
 
@@ -160,7 +160,7 @@ Cars are detected well (0.82 on the diagonal), but small classes are often misse
 
 ![Baseline training vs validation loss by component](results/run1_baseline_yolo11n_640/loss_curves_by_part.png)
 
-**Convergence.** All three training and validation losses go down for the whole run. mAP rises quickly for the first 10 epochs and then slowly. The best epoch was the last one (25), so the model had not fully converged, but the curves were flattening out.
+**Convergence.** All three training and validation losses go down over the run, with only small bumps along the way. mAP rises quickly for the first 10 epochs and then slowly. The best epoch was the last one (25), so the model had not fully converged, but the curves were flattening out.
 
 Two things in the curves come from the training setup, not the model:
 
@@ -169,12 +169,12 @@ Two things in the curves come from the training setup, not the model:
 
 **Overfitting.** No. Validation loss never shows a lasting rise, and the validation metrics were still improving at the end.
 
-**Underfitting.** Yes. Both losses stay high and close together, and the scores are low (recall 0.314, mAP50-95 0.160). The model doesn't do well even on data it has seen.
+**Underfitting.** Yes. Both losses stay high and close together, and the scores are low (recall 0.314, mAP50-95 0.160). Because the training loss itself stays high, the model isn't fitting even the training data well. That is underfitting, not memorising.
 
 **Causes:**
 
 - **Model capacity.** YOLO11n is the smallest YOLO11 model (2.6M parameters). It does not have enough capacity to separate similar classes in crowded scenes, for example vans and cars.
-- **Dataset size and class imbalance.** 6,471 training images is not a lot for 10 classes, and most objects are cars. Rare classes like awning-tricycle (532 objects in validation) score very low.
+- **Dataset size and class imbalance.** 6,471 training images is a fairly small dataset for 10 classes, and the classes are unbalanced (14,064 cars vs 251 buses in validation). Rare, small classes like awning-tricycle (532 objects) score very low. Bus is also rare but scores much better (0.392), because buses are large, which shows object size matters as much as the number of examples.
 - **Small objects.** Every image is resized to 640 px, so small objects lose detail. This is why pedestrians, people and bicycles are missed most often.
 
 Since the model is underfitting, the right fix is to give it **more information** (higher resolution) or **more capacity** (a larger model), not more regularization. These are the two experiments in Part III.
@@ -216,7 +216,7 @@ One round of two experiments. Each changes **one setting** compared with the bas
 
 ![Confusion matrix, 960 px](results/run2_yolo11n_960/confusion_matrix_normalized.png)
 
-**Analysis.** All metrics improved, and every class improved. The small classes gained the most: bicycle went from 0.060 to 0.151 and pedestrian from 0.299 to 0.443. The confusion matrix shows fewer missed objects: missed pedestrians dropped from 0.42 to 0.25, people from 0.42 to 0.27 and bicycles from 0.44 to 0.29. Class confusion is still there, though: 0.51 of vans are still predicted as cars. The cost is training time (0.89 h vs 0.43 h), and GPU memory reached 13.5 GB of the T4's 15 GB. There was still no overfitting.
+**Analysis.** All metrics improved, and every class improved. Compared with where they started, the small classes improved the most: bicycle more than doubled (0.060 → 0.151) and pedestrian went from 0.299 to 0.443, while car, the easiest class, went from 0.708 to 0.794. The confusion matrix shows fewer missed objects: missed pedestrians dropped from 0.42 to 0.25, people from 0.42 to 0.27 and bicycles from 0.44 to 0.29. Class confusion is still there, though: 0.51 of vans are still predicted as cars. The cost is training time (0.89 h vs 0.43 h), and GPU memory reached 13.5 GB of the T4's 15 GB. There was still no overfitting.
 
 ### Experiment B: Model size YOLO11n → YOLO11s
 
@@ -236,7 +236,7 @@ One round of two experiments. Each changes **one setting** compared with the bas
 
 ![Confusion matrix, YOLO11s](results/run3_yolo11s_640/confusion_matrix_normalized.png)
 
-**Analysis.** Both training and validation loss went down (3.51 → 3.17 validation), which confirms the baseline was limited by capacity. All metrics improved, and the gains were more even across classes than in Experiment A. Vans predicted as cars dropped from 0.57 to 0.48, so the bigger model separates similar vehicles a bit better. Small objects are still often missed (0.35 of pedestrians and bicycles, 0.37 of people), because a bigger model cannot recover detail lost when the image is shrunk to 640 px. Validation loss kept falling, so there was no overfitting.
+**Analysis.** Both training and validation loss went down (3.41 → 3.04 training, 3.51 → 3.17 validation), which supports the diagnosis that the baseline was limited by capacity. All metrics and every class improved. Compared with Experiment A, the bigger model helped the vehicle classes slightly more (van 0.437 vs 0.432, truck 0.367 vs 0.361) but the small classes less (bicycle 0.120 vs 0.151, pedestrian 0.408 vs 0.443). Vans predicted as cars dropped from 0.57 to 0.48, so the bigger model separates similar vehicles a bit better. Small objects are still often missed (0.35 of pedestrians and bicycles, 0.37 of people), most likely because a bigger model cannot recover detail lost when the image is shrunk to 640 px. Validation loss kept falling, so there was no overfitting.
 
 ### Part III summary
 
@@ -252,7 +252,7 @@ Both changes reduced underfitting. **Higher resolution gave the bigger gain** (m
 
 **3. Controlled modification.** Changed the learning-rate schedule from **linear** to **cosine** (`cos_lr=True`). Nothing else changed.
 
-**Justification:** The learning rate controls how big each weight update is. A cosine schedule keeps the learning rate high for longer at the start, so the model makes bigger steps early on, then lowers it faster near the end so the final epochs make small, careful updates. Since the baseline was still improving at epoch 25, I expected this to get more out of the same number of epochs.
+**Justification:** The learning rate controls how big each weight update is. Compared with a linear schedule, a cosine schedule keeps the learning rate higher during the first half of training, so the model makes bigger steps while it is still far from a good solution. In the second half it is lower than linear, so the model spends more of the last epochs making small, careful updates. Since the baseline was still improving at epoch 25, I expected this to get more out of the same number of epochs.
 
 **4. Evaluation.**
 
@@ -307,22 +307,22 @@ All models were scored once on test-dev, after all training and decisions were d
 | **Part III Exp. A – 960 px (final)** | YOLO11n | 960 | 0.436 | 0.363 | **0.330** | **0.188** | 5.30 ms |
 | Part IV – 960 px + cosine | YOLO11n | 960 | 0.442 | 0.364 | 0.331 | 0.188 | 5.26 ms |
 | Part III Exp. B – YOLO11s | YOLO11s | 640 | 0.443 | 0.346 | 0.316 | 0.179 | 5.52 ms |
-| Part I - Baseline | YOLO11n | 640 | 0.380 | 0.284 | 0.251 | 0.137 | 2.15 ms |
+| Baseline | YOLO11n | 640 | 0.380 | 0.284 | 0.251 | 0.137 | 2.15 ms |
 | Part V – YOLOv8n | YOLOv8n | 640 | 0.373 | 0.278 | 0.243 | 0.133 | 2.19 ms |
 
 ![Test-dev results for all runs](results/final/test_dev_comparison.png)
 
-**Final model: YOLO11n at 960 px.** I chose it using the validation results. The cosine run is 0.001 higher on test-dev, which is too small to matter, and choosing a model based on test-dev would defeat the purpose of keeping it separate. The ranking on test-dev is the same as on validation, but every model scores lower on test-dev.
+**Final model: YOLO11n at 960 px.** I chose it using the validation results. The cosine run is 0.001 higher on test-dev, which is too small to matter, and choosing a model based on test-dev would defeat the purpose of keeping it separate. Apart from the 960 px runs swapping places by 0.001, the ranking on test-dev is the same as on validation. Every model scores lower on test-dev than on validation.
 
 ![Test-dev confusion matrix, final model](results/final/test_dev_confusion_matrix_run2.png)
 
 ## Key findings
 
 1. **The baseline underfits.** None of the runs showed overfitting; validation loss never showed a lasting rise in any run.
-2. **Higher image resolution gave the biggest improvement.** 640 → 960 px raised test-dev mAP50 from 0.251 to 0.330, mostly by finding more small objects.
+2. **Higher image resolution gave the biggest improvement.** 640 → 960 px raised test-dev mAP50 from 0.251 to 0.330, mainly by missing fewer small objects.
 3. **A larger model also helped.** YOLO11s reached 0.316 test-dev mAP50 and improved classes more evenly, but it has 9.4M parameters instead of 2.6M.
 4. **The cosine learning-rate schedule made no difference** compared with linear.
-5. **YOLO11n matches YOLOv8n** in accuracy with fewer parameters and GFLOPs.
+5. **YOLO11n matches YOLOv8n** in accuracy on validation (and is slightly ahead on test-dev) with fewer parameters and GFLOPs.
 
 ## Limitations and future work
 
@@ -332,7 +332,7 @@ All models were scored once on test-dev, after all training and decisions were d
 - Small-object detection could be improved further with tiled inference (e.g. SAHI), which splits large images into smaller tiles.
 - The VisDrone test-challenge set was not evaluated.
 
-**Project log**
+## Project log
 
 | Notebook | Purpose | Training time |
 |---|---|---|
